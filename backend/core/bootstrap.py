@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from core.db import transaction
+from domain.calibration import ensure_baseline_batch
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
@@ -17,3 +18,4 @@ def migrate():
             if path.name not in completed:
                 conn.execute(path.read_text())
                 conn.execute("INSERT INTO schema_migrations(name) VALUES (%s)", (path.name,))
+        ensure_baseline_batch(conn)

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 
 from core.access import allow
 from core.db import transaction
-from domain.declarations import DeclarationInput, certify, declaration
+from domain.declarations import DeclarationInput, certify, declaration, evidence
 
 router = APIRouter(tags=["Accessibility declarations"])
 
@@ -18,3 +18,9 @@ def sign(code: str, version: int, body: DeclarationInput, actor=Depends(allow("a
 def signed(code: str, version: int, _actor=Depends(allow())):
     with transaction() as conn:
         return declaration(conn, code, version)
+
+
+@router.get("/exhibits/{code}/versions/{version}/declaration/evidence")
+def evidence_trail(code: str, version: int, _actor=Depends(allow())):
+    with transaction() as conn:
+        return evidence(conn, code, version)
